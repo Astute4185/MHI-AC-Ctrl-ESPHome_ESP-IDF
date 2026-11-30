@@ -2,6 +2,22 @@
 
 See [Installation](INSTALLATION.md) for initial setup and [driver selection](drivers/README.md) for transport-specific options.
 
+## Configuration defaults at a glance
+
+| Option | Default | Notes |
+|---|---|---|
+| `frame_size` | `20` | Explicitly choose the observed frame layout |
+| `rx_driver` | `fast_gpio_rx` | Conservative default; preferred new ESP32/ESP32-S3 example uses `rmt_cs_spi` explicitly |
+| `tx_driver` | Selected automatically | Split drivers default to FastGPIO TX; integrated `rmt_cs_spi` rejects this option |
+| `command_worker` | `false` | Recommended enabled only for the integrated path in normal use |
+| `fan_profile` | `four_speed` | `three_speed` is available for suitable units |
+| `room_temp_timeout` | `60` seconds | External room-temperature input timeout |
+| `room_temperature_publish_interval` | `15s` | Shared publication rate limit |
+| `room_temperature_immediate_delta` | `1.0` °C | Publish larger changes immediately |
+| `opdata_freshness_timeout` | `120s` | Operation-data freshness diagnostic threshold |
+
+SCK, MOSI and MISO must be specified for the board. See [Installation](INSTALLATION.md) before wiring and [Migration](MIGRATION.md) when upgrading. The recommended setup is not a change to component defaults.
+
 ## Minimal component configuration
 
 Conservative FastGPIO configuration:

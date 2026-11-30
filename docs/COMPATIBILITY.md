@@ -1,6 +1,28 @@
 # Compatibility
 
-This page records existing hardware evidence, not a completed v1 release sign-off. Compile success does not establish physical bus compatibility. See [Validation](VALIDATION.md) for test criteria.
+This is the hardware evidence register for the v1 release candidate, not a completed release sign-off. The stable target scope is ESP32 and ESP32-S3 with ESP-IDF. A supported chip is not a guarantee that a particular board, AC model or feature works.
+
+## Support classifications
+
+| Classification | Meaning |
+|---|---|
+| Supported | Intended stable release configuration with final hardware release gates passed |
+| Candidate | Intended stable configuration with short hardware validation; final release evidence pending |
+| Compatibility | Hardware-tested alternative with known trade-offs; not a universal hardware guarantee |
+| Experimental | Known runtime limitations or incomplete hardware validation; not recommended for production |
+| Compile-tested | Source/toolchain coverage only; runtime operation is not established |
+| Not supported | Configuration not available for that target |
+
+## Transport matrix
+
+| Transport | ESP32 | ESP32-S3 | ESP32-C3 | Worker guidance |
+|---|---|---|---|---|
+| `rmt_cs_spi` | Candidate | Candidate | Not supported | Both modes short-tested; recommended example enables worker |
+| `fast_gpio_rx` + `fast_gpio_tx` | Compatibility | Compatibility | Compile-tested | Disabled for baseline |
+| `rmt_spi_rx` + `fast_gpio_tx` | Not supported | Compatibility | Not supported | Disabled |
+| `external_clock_rx` + `fast_gpio_tx` | Experimental | Experimental | Experimental (runtime unverified) | Disabled for engineering tests |
+
+Extended RX-only portability fixtures cover additional ESP32 variants; see [Validation](VALIDATION.md#transport-compile-matrix). They do not demonstrate full-duplex or runtime compatibility. On C3, the representative FastGPIO fixture is compile-tested, not hardware-tested. The extended external-clock fixture is RX-only.
 
 ## Current status
 
@@ -21,15 +43,54 @@ Hardware evidence is limited to the tested boards and air-conditioner models. Wi
 
 Implemented functionality includes 20-byte and 33-byte frames, climate control, configurable fan profiles, vertical and horizontal vanes, 3D Auto, command confirmation, duplicate suppression, latest-intent command coalescing, common status sensors, opdata sensors, room-temperature publication control, external temperature input, and detailed runtime diagnostics.
 
+
 ## Hardware driver guide
 
 | ESP chip | Validated hardware | Recommended selection | Status | Notes |
 |---|---|---|---|---|
-| ESP32 | M5Stack Atom based on original ESP32 | `rmt_cs_spi` for preferred full-duplex operation; `fast_gpio_rx` as the compatibility fallback | **Validated** | `rmt_cs_spi` passed 33-byte RX/TX and command testing with and without the command worker. `external_clock_rx` remains experimental because intermittent RX corruption was reproduced on this target. |
-| ESP32-S3 | Current ESP32-S3 test unit; M5Stack Atom S3 Lite | `rmt_cs_spi` for preferred full-duplex operation; `rmt_spi_rx` with `fast_gpio_tx` as the validated split alternative; `fast_gpio_rx` as compatibility fallback | **Validated** | `rmt_spi_rx` is clean with the worker disabled. `external_clock_rx` remains experimental because intermittent RX corruption was reproduced on this target. |
+| ESP32 | M5Stack Atom based on original ESP32 | `rmt_cs_spi` for preferred full-duplex operation; `fast_gpio_rx` as the compatibility fallback | **Short-tested; release pending** | `rmt_cs_spi` passed 33-byte RX/TX and command testing with and without the command worker. `external_clock_rx` remains experimental because intermittent RX corruption was reproduced on this target. |
+| ESP32-S3 | Current ESP32-S3 test unit; M5Stack Atom S3 Lite | `rmt_cs_spi` for preferred full-duplex operation; `rmt_spi_rx` with `fast_gpio_tx` as the validated split alternative; `fast_gpio_rx` as compatibility fallback | **Short-tested; release pending** | `rmt_spi_rx` is clean with the worker disabled. `external_clock_rx` remains experimental because intermittent RX corruption was reproduced on this target. |
 | ESP32-C3 | No runtime-validated board yet | `fast_gpio_rx` with `fast_gpio_tx` | **Compile-tested only** | Representative compile coverage exists, including 20-byte frames and the three-speed fan profile. Runtime behaviour is not validated. |
 
-Add tested boards or modules to the matching chip row as results become available. Keep one consolidated row per ESP chip family rather than creating a row for every board.
+Add tested boards or modules to the matching chip row as results become available. This table summarises chip-level evidence; use the register below for individual AC combinations.
 
 
 See [the driver guide](drivers/README.md) for target-specific restrictions and configuration.
+
+## Air-conditioner compatibility register
+
+The repository's existing findings identify frame sizes, transports and test outcomes but do not consistently identify the exact indoor-unit model or the board-to-model pairing. The following is the evidence available in this snapshot, not a list of certified AC models. Do not infer a model number from example YAML or issue-template placeholders.
+
+| Frame size | Board / chip | Transport / worker | Evidence |
+|---|---|---|---|
+| 33 | M5Stack Atom / ESP32 | `rmt_cs_spi`, on and off | Short RX/TX and command tests passed; see [SPI findings](notes/FINDINGS_SPI_TRANSPORTS.md) |
+| 33 | ESP32-S3 test unit | `rmt_cs_spi`, on and off | Short full-duplex tests passed; see [SPI findings](notes/FINDINGS_SPI_TRANSPORTS.md) |
+| 33 | ESP32-S3 | `rmt_spi_rx` + FastGPIO TX, worker off recommended | Approx. 47.5-hour clean RX soak documented; see [SPI findings](notes/FINDINGS_SPI_TRANSPORTS.md) |
+| 33 | Not explicitly paired | Not explicitly paired | 80-case louver/3D Auto matrix passed; see [louver findings](notes/FINDINGS_LOUVERS_3D_AUTO.md) |
+| 20 | ESP32-C3 fixture | FastGPIO | Compile coverage only; not a physical AC result |
+
+The SRK ZS-S timing reference in [MHI protocol findings](FINDINGS_MHI_PROTOCOL.md) is protocol evidence, not a runtime compatibility result for this integration. The [Universal Airco Controller guide](../UniversalAircoController/README.md) documents a board-specific installation, not an exhaustive model matrix.
+
+## Feature compatibility
+
+| Feature | Conditions |
+|---|---|
+| Core climate and vertical vanes | Implemented for the supported frame layouts; verify physical control and feedback on your unit |
+| Horizontal vanes and 3D Auto | Extended 33-byte layout; model-dependent |
+| Fan profile | `four_speed` default; `three_speed` for appropriate units; verify Quiet behaviour |
+| Half-degree target temperature | Optional; unit may round to whole degrees |
+| Outdoor Unit Silent Mode | Optional, model-dependent; wider hardware validation pending; not the indoor fan Quiet setting |
+| Operation-data sensors | Only fields returned by the unit become valid; not all models expose every field |
+| External room temperature | Optional; verify timeout and fallback behaviour before relying on it |
+
+## Report a new hardware result
+
+Use the [hardware validation issue form](https://github.com/Astute4185/MHI-AC-Ctrl-ESPHome_ESP-IDF/issues/new/choose). Include:
+
+- Exact indoor-unit model and, if relevant, outdoor-unit model.
+- Board/module, ESP chip, adapter revision and verified pin mapping.
+- Frame size, fan profile, RX/TX selection, worker setting and non-default tuning.
+- Component revision/tag and ESPHome/ESP-IDF versions.
+- Features exercised, physical confirmation results, soak duration, final counters and anomalies.
+
+Follow [Validation](VALIDATION.md#hardware-validation-workflow) for the repeatable workflow. Add a model-specific row only when the configuration and result are documented; failed and inconclusive tests should be labelled rather than removed.
