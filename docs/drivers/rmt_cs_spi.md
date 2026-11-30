@@ -129,4 +129,4 @@ Unlike split transports that still depend on `fast_gpio_tx`, `rmt_cs_spi` owns t
 
 - [`rmt_spi_rx`](rmt_spi_rx.md)
 - [Driver index](README.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

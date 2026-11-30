@@ -34,8 +34,8 @@ The pin values above are retained from the v1.0 example. Confirm them against th
 See also:
 
 - [Driver selection](../docs/drivers/README.md)
-- [Diagnostics](../DIAGNOSTICS.md)
-- [SPI transport findings](../notes/FINDINGS_SPI_TRANSPORTS.md)
+- [Diagnostics](../docs/DIAGNOSTICS.md)
+- [SPI transport findings](../docs/notes/FINDINGS_SPI_TRANSPORTS.md)
 
 ## Hardware used
 
@@ -73,4 +73,4 @@ Secure the controller so it cannot contact moving parts, hot surfaces, condensat
 
 ## First startup
 
-Start with `logger.level: INFO`. Confirm that the configured frame size is accepted and that valid frames, command confirmations, and opdata continue to advance. Review [Diagnostics](../DIAGNOSTICS.md) before reducing logging for a longer soak.
+Start with `logger.level: INFO`. Confirm that the configured frame size is accepted and that valid frames, command confirmations, and opdata continue to advance. Review [Diagnostics](../docs/DIAGNOSTICS.md) before reducing logging for a longer soak.

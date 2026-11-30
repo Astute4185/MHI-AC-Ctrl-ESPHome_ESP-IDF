@@ -34,7 +34,7 @@ Observed returned DB1 command/status bytes on the tested four-speed path were:
 | High | `0x0E` | `6` |
 | Auto | `0x0F` | `7` |
 
-See [`FINDINGS_MHI_PROTOCOL.md`](FINDINGS_MHI_PROTOCOL.md) for the base field
+See [`../FINDINGS_MHI_PROTOCOL.md`](../FINDINGS_MHI_PROTOCOL.md) for the base field
 layout and direction terminology.
 
 ## Default four-speed profile

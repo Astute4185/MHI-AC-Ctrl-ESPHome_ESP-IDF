@@ -85,4 +85,4 @@ This can isolate RX capture and decode. It disables climate commands, vane comma
 - [`fast_gpio_tx`](fast_gpio_tx.md)
 - [`none`](none.md)
 - [Driver index](README.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

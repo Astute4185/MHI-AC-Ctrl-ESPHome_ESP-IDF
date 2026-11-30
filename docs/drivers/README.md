@@ -32,6 +32,45 @@ MhiAcCtrl:
   rx_driver: rmt_cs_spi
 ```
 
+## Recommended hardware configurations
+
+Preferred FIFO-backed full-duplex configuration for ESP32 or ESP32-S3:
+
+```yaml
+MhiAcCtrl:
+  id: mhi_ac
+  frame_size: 33
+  sck_pin: 8       # use pins appropriate to the selected board
+  mosi_pin: 38
+  miso_pin: 39
+  rx_driver: rmt_cs_spi
+  command_worker: true
+```
+
+`rmt_cs_spi` owns RX and TX and rejects a separate `tx_driver` override. No physical CS pin is required; RMT derives the internal transaction boundary from the SCK idle gap.
+
+Validated split ESP32-S3 configuration:
+
+```yaml
+MhiAcCtrl:
+  id: mhi_ac
+  frame_size: 33
+  sck_pin: 8
+  mosi_pin: 38
+  miso_pin: 39
+  rx_driver: rmt_spi_rx
+  tx_driver: fast_gpio_tx
+  command_worker: false
+  rmt_spi_rx:
+    frame_gap_us: 1000
+```
+
+For this split backend, leave the command worker disabled unless deliberately reproducing worker-specific diagnostics. Hardware comparison testing found materially more FastGPIO TX misses and command-confirmation failures with the worker enabled.
+
+See [Diagnostics](../DIAGNOSTICS.md) for runtime counters and [Validation](../VALIDATION.md) for soak-test criteria. The consolidated bus, frame, field, and confirmation findings are in [MHI protocol findings](../FINDINGS_MHI_PROTOCOL.md).
+
+See [Compatibility](../COMPATIBILITY.md) for board-level evidence.
+
 ## Calling a driver tunable
 
 Driver-specific tunables are nested under a block with the same name as the selected `rx_driver`:
@@ -75,7 +114,7 @@ Older top-level tuning aliases remain accepted for compatibility, but new config
 
 All current drivers require the ESP-IDF framework. Target support is validated during ESPHome configuration.
 
-The portable RX paths have extended compile coverage across ESP32, S2, S3, C2, C3, C5, C6, C61, and S31. This is source/toolchain coverage, not a hardware-support claim. See [`../../TRANSPORT_COMPILE_MATRIX.md`](../../TRANSPORT_COMPILE_MATRIX.md).
+The portable RX paths have extended compile coverage across ESP32, S2, S3, C2, C3, C5, C6, C61, and S31. This is source/toolchain coverage, not a hardware-support claim. See [Transport compile matrix](../VALIDATION.md#transport-compile-matrix).
 
 ## Selection rules
 
@@ -147,4 +186,4 @@ Low-level worker and TX scheduling options are advanced shared settings. They ar
 - [`none`](none.md) — RX-only diagnostic TX selection
 - [Developing a new driver](developing-drivers.md) — interfaces, registration, compile guards, tests, and hardware evidence
 
-For runtime counters, recovery interpretation, and soak-test requirements, see [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md).
+For runtime counters, recovery interpretation, and soak-test requirements, see [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md).
