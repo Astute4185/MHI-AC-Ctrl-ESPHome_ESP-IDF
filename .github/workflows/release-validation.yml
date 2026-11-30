@@ -1,0 +1,58 @@
+name: Release validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: Stable tag intended for this candidate (for example v1.0.0)
+        required: true
+        default: v1.0.0
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Check release references
+        env:
+          RELEASE_REF: ${{ inputs.release_ref }}
+        run: python3 scripts/check-docs.py --release-ref "$RELEASE_REF"
+      - name: Install release dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes g++ clang-format shellcheck
+          python -m pip install --upgrade pip
+          python -m pip install ruff yamllint --requirement requirements-ci.txt
+      - name: Run release gate
+        shell: bash
+        run: |
+          set -o pipefail
+          git rev-parse HEAD | tee release-commit.txt
+          ./scripts/release-gate.sh compile 2>&1 | tee release-gate.log
+          python3 scripts/transport-footprint-report.py > transport-footprint.csv
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-validation-${{ github.sha }}
+          path: |
+            release-commit.txt
+            release-gate.log
+            transport-footprint.csv
+          if-no-files-found: warn

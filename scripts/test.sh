@@ -115,3 +115,5 @@ python3 tests/unit/test_transport_compile_selection.py
 python3 tests/unit/test_log_severity_policy.py
 python3 tests/unit/test_esphome_component_dependencies.py
 python3 tests/unit/test_repository_hygiene.py
+
+python3 tests/unit/test_release_tooling.py

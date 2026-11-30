@@ -13,9 +13,10 @@ Run the standard validation gate:
 Run the full compile and footprint gate:
 
 ```bash
+set -o pipefail
 rm -rf tests/components/MhiAcCtrl/.esphome
 ./scripts/release-gate.sh compile \
-  | tee transport-release-gate.log
+  2>&1 | tee transport-release-gate.log
 
 python3 scripts/transport-footprint-report.py \
   | tee transport-footprint.csv
@@ -27,7 +28,9 @@ The release gate covers:
 - normal host unit tests;
 - ASan/UBSan host unit tests;
 - repository and host-test manifest hygiene;
-- ESPHome configuration validation;
+- local Markdown links and heading anchors;
+- public example ESPHome configuration validation against the checked-out component;
+- ESPHome compile-fixture configuration validation;
 - representative ESP-IDF compilation when `compile` is selected.
 
 ## Architecture invariants
@@ -223,3 +226,44 @@ Attach:
 A result is repeatable only when the maturity statement is tied to a specific ESP chip, board, AC model, and configuration.
 
 For counters and command test scope, see [Diagnostics](DIAGNOSTICS.md). For current hardware evidence, see [Compatibility](COMPATIBILITY.md).
+
+
+## v1.0.0 release sign-off
+
+ESP32 and ESP32-S3 are established supported targets: the maintainer reports months of operation on M5Stack Atom boards with Fokse adapters. This is existing runtime evidence, not a new controlled soak against the final tag. For a documentation/tooling-only release preparation, reuse established hardware evidence when runtime code and relevant configuration are unchanged; record the basis for reuse and repeat checks affected by runtime changes. Record the software gate against the exact release revision.
+
+| Gate | Required evidence | Status |
+|---|---|---|
+| ESP32 `rmt_cs_spi` | Established hardware comparison tests and deployment history; record relevant changes since validation | Supported — months of operation reported |
+| ESP32-S3 `rmt_cs_spi` | Established hardware comparison tests and deployment history; record relevant changes since validation | Supported — months of operation reported |
+| Recovery / safe mode | Forced failure, 12h recovery soak, no stale replay | Pending |
+| 20-byte hardware claim | Actual unit and frame evidence, or explicitly limit the claim | Pending |
+| Model-dependent controls | Confirm supported features; record unverified features | Pending |
+| Software gate | Release validation workflow success for final candidate SHA | Pending |
+| Documentation and release notes | Review compatibility matrix, changelog and pinned examples | Pending |
+
+### Publish a stable release
+
+1. Review existing hardware evidence, repeat affected runtime checks where necessary, and document any unverified areas or explicit waivers. Update [Compatibility](COMPATIBILITY.md), the [README](../README.md) and [Changelog](../CHANGELOG.md) to reflect actual outcomes. Change the Unreleased heading to the release version and date.
+2. On the final release-preparation branch, pin the examples and installation snippets:
+
+   ```bash
+   python3 scripts/check-docs.py --pin-tag v1.0.0
+   python3 scripts/check-docs.py --release-ref v1.0.0
+   git diff
+   ```
+
+   This changes eight current project references. Until the tag exists, the pinned Git URLs cannot be used by end users. CI validates examples using the checked-out local component instead.
+3. Merge the candidate. In GitHub Actions, run **Release validation** against the final master revision with `release_ref: v1.0.0`. Check the workflow succeeded and download the validation artifact containing the candidate SHA, gate log and footprint CSV. Do not tag a different commit from the tested one.
+4. Verify hardware evidence and review the final changelog. Tag the tested commit, push the tag, and verify the tagged source is accessible. Replace `TESTED_SHA` below with the exact SHA in the artifact, not an unverified branch head.
+
+   ```bash
+   git fetch origin --tags
+   git tag -a v1.0.0 TESTED_SHA -m "v1.0.0"
+   git push origin refs/tags/v1.0.0
+   ```
+
+5. Validate a public example from the tag with real local secrets (without flashing), then create the GitHub release from the existing tag. Include the reviewed changelog, hardware coverage, known limitations and any waivers. The workflow does not publish anything automatically. No generic firmware binaries are required.
+6. Keep stable releases immutable. For subsequent fixes, publish a new version rather than moving an existing tag. On development branches, set references to `master` when testing development code; tagged sources remain pinned.
+
+The release workflow runs lint, host tests, sanitizers, documentation checks, all public example schema checks and the representative ESPHome compile gate. Extended portability compilation remains optional. The local link checker covers inline relative Markdown links and heading anchors, not external URLs or all Markdown syntax. The public example check uses temporary dummy secrets and does not compile or flash the examples.

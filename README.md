@@ -5,7 +5,7 @@ Control and monitor Mitsubishi Heavy Industries (MHI) air conditioners in Home A
 This ESP-IDF external component builds on the community MHI-AC-Ctrl projects, with an emphasis on reliable bus communication, confirmed control, hardware-assisted SPI and actionable diagnostics.
 
 > [!NOTE]
-> This documentation describes the v1 release candidate. The final release gate is still pending. Examples currently track `master`; a tagged source reference will be provided with the stable release.
+> Use a published release tag for stable installations. The `master` branch is the development source; check the [compatibility matrix](docs/COMPATIBILITY.md) and [release notes](CHANGELOG.md) for validation status.
 
 ## Features
 
@@ -22,9 +22,11 @@ This ESP-IDF external component builds on the community MHI-AC-Ctrl projects, wi
 
 | ESP chip | Recommended transport | Evidence |
 |---|---|---|
-| ESP32 (original dual-core) | `rmt_cs_spi` | Short hardware tests passed; final release soak pending |
-| ESP32-S3 | `rmt_cs_spi` | Short hardware tests passed; final release soak pending |
-| ESP32-C3 | `fast_gpio_rx` | Compile-tested only |
+| ESP32 (original dual-core) | `rmt_cs_spi` | Hardware-validated; months of real-world operation |
+| ESP32-S3 | `rmt_cs_spi` | Hardware-validated; months of real-world operation |
+| ESP32-C3 | `fast_gpio_rx` + `fast_gpio_tx` | Compile-tested only |
+
+The ESP32 and ESP32-S3 reference installations use M5Stack Atom boards with Fokse adapter boards. Both have been running for months, as reported by the maintainer.
 
 FastGPIO is the conservative alternative on ESP32 and ESP32-S3. The split `rmt_spi_rx` path is also hardware-tested on ESP32-S3 with the command worker disabled. The experimental `external_clock_rx` backend has known RX integrity problems and is not recommended for normal use.
 
@@ -113,6 +115,7 @@ See the complete [configuration reference](docs/CONFIGURATION.md).
 | [Architecture](docs/ARCHITECTURE.md) | Internal ownership and command/transport contracts |
 | [MHI protocol findings](docs/FINDINGS_MHI_PROTOCOL.md) | Bus and protocol reference |
 | [Validation](docs/VALIDATION.md) | Release gates and hardware testing |
+| [Changelog](CHANGELOG.md) | Version history and release limitations |
 | [Research notes](docs/notes/) | Detailed engineering investigations |
 
 ## Contributing

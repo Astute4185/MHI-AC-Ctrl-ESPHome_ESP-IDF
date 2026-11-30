@@ -43,6 +43,8 @@ Run these before opening a pull request:
 ```bash
 ./scripts/lint.sh fix
 ./scripts/test.sh
+python3 scripts/check-docs.py
+python3 scripts/validate-examples.py
 ./scripts/compile-tests.sh
 ```
 

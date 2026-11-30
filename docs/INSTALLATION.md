@@ -18,6 +18,8 @@ The repository does not establish a universal connector pinout or voltage for al
 | MISO | Output | Data to the AC |
 | Ground / supply | Adapter-specific | Verify separately; use the correct reference and regulated supply |
 
+The maintainer’s reference installations use M5Stack Atom boards (original ESP32 and ESP32-S3) with Fokse adapter boards. Verify your adapter revision and GPIO mapping rather than assuming both boards use the same pins.
+
 There is no physical chip-select line. `rmt_cs_spi` generates the SPI transaction boundary internally. No additional CS wire is required.
 
 For one documented board installation, see [Universal Airco Controller v1.0](../UniversalAircoController/README.md). The pictures and pin mapping are specific to that installation, not a generic wiring diagram.
@@ -33,7 +35,7 @@ Use an ESP32 or ESP32-S3 with `framework.type: esp-idf`. The repository examples
 | [UniversalAircoController.yaml](../examples/UniversalAircoController.yaml) | Using the documented v1.0 board and verified pin mapping |
 | [full.yaml](../examples/full.yaml) | Adding more entities after basic control works |
 
-Copy the example into your ESPHome configuration directory. Set the device name, board, Wi-Fi/API/OTA secrets, GPIO mapping and frame size. The examples require the named entries in your ESPHome `secrets.yaml`; use your own values and keep them private.
+Copy the example into your ESPHome configuration directory. Set the device name, board, Wi-Fi/API/OTA secrets, GPIO mapping and frame size. The examples require the named entries in your ESPHome `secrets.yaml`; use your own values and keep them private. All examples require `wifi_ssid`, `wifi_password`, `api_encryption_key` and `ota_password`; examples with a fallback access point also require `fallback_ap_password`.
 
 Add the external component source if you are merging the example into an existing device:
 
@@ -46,7 +48,7 @@ external_components:
     components: [MhiAcCtrl]
 ```
 
-During v1 preparation the examples track `master`. Once a stable tag exists, use the published release reference for reproducible installs. Do not reference an unpublished tag.
+For stable installations, copy the example from the published release tag. The `master` branch tracks development. Do not reference an unpublished tag.
 
 ## 3. Configure frame size and transport
 

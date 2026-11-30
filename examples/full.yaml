@@ -52,9 +52,8 @@ external_components:
 
 MhiAcCtrl:
   id: mhi_ac
-  # Set to 20 for older units.
-  # Set to 33 for newer WF-RAC compatible units that expose 3D Auto and left/right vanes.
-  # If you see checksum/signature failures, verify frame_size first.
+  # Match the actual AC frame layout: 20 or 33 bytes.
+  # For 20-byte units, remove extended-frame vane/3D Auto options and entities.
   frame_size: 33
   # Update these pins to match your hardware.
   sck_pin: 14

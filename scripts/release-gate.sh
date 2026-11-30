@@ -20,6 +20,8 @@ esac
 ./scripts/lint.sh check
 ./scripts/test.sh
 SANITIZERS=1 ./scripts/test.sh
+python3 scripts/check-docs.py
+python3 scripts/validate-examples.py
 ./scripts/compile-tests.sh validate
 
 if [[ "${MODE}" == "compile" ]]; then
