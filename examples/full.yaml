@@ -81,10 +81,7 @@ climate:
     mhi_ac_ctrl_id: mhi_ac
     name: "${friendly_name}"
     visual_min_temperature: 17.0
-    visual:
-    temperature_step:
-      target_temperature: 1.0
-      current_temperature: 0.1
+    setpoint_step: 1.0
 
 time:
   - platform: homeassistant
