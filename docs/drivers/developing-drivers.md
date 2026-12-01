@@ -242,6 +242,6 @@ Add the driver to the summary table in [`README.md`](README.md). Do not place th
 ## Related pages
 
 - [Driver index](README.md)
-- [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
+- [`../ARCHITECTURE.md`](../ARCHITECTURE.md)
 - [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

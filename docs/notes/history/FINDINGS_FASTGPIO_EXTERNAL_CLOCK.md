@@ -11,10 +11,10 @@
 > Current references:
 >
 > - [Architecture](../../ARCHITECTURE.md)
-> - [Driver selection](../../DRIVER_SELECTION.md)
+> - [Driver selection](../../drivers/README.md)
 > - [Diagnostics](../../DIAGNOSTICS.md)
 > - [SPI transport findings](../FINDINGS_SPI_TRANSPORTS.md)
-- [MHI protocol findings](../FINDINGS_MHI_PROTOCOL.md)
+- [MHI protocol findings](../../FINDINGS_MHI_PROTOCOL.md)
 
 The material below is retained because it records the measurements and failure
 modes that informed the current transport and worker architecture.

@@ -1,8 +1,8 @@
-# Diagnostics and Hardware Validation
+# Diagnostics
 
-This guide explains the current MHI runtime diagnostics, how to distinguish recoverable events from real failures, and what evidence should accompany a hardware or driver result.
+This guide explains the current MHI runtime diagnostics, how to distinguish recoverable events from real failures, and how to interpret transport and command health.
 
-Driver availability and configuration rules are documented in [the driver documentation](docs/drivers/README.md).
+Driver availability and configuration rules are documented in [the driver documentation](drivers/README.md).
 
 ## Logging strategy
 
@@ -459,198 +459,15 @@ completion_dropped=0
 
 The run included recoverable 3D confirmation timeouts, successful retries, horizontal/3D supersession, and a fixed startup `invalid_len=1`. Those events were acceptable because counters stopped increasing, all combinations confirmed, and no command exhausted its retry budget.
 
-The consolidated bus, frame, and command-field reference is [`notes/FINDINGS_MHI_PROTOCOL.md`](notes/FINDINGS_MHI_PROTOCOL.md).
+The consolidated bus, frame, and command-field reference is [MHI protocol findings](FINDINGS_MHI_PROTOCOL.md).
 
 Detailed protocol findings are recorded in [`notes/FINDINGS_LOUVERS_3D_AUTO.md`](notes/FINDINGS_LOUVERS_3D_AUTO.md).
 
 Driver-specific SPI evidence and counter interpretation are recorded in [`notes/FINDINGS_SPI_TRANSPORTS.md`](notes/FINDINGS_SPI_TRANSPORTS.md).
 
-## Hardware validation workflow
 
-Before a pull request:
+## Further reading
 
-```bash
-./scripts/lint.sh fix
-./scripts/test.sh
-./scripts/compile-tests.sh
-```
-
-`compile-tests.sh` compiles the representative four-target matrix by default.
-
-Record:
-
-```text
-ESP chip and revision
-board/module
-ESPHome version
-ESP-IDF version
-AC model
-frame size
-fan profile
-SCK/MOSI/MISO pins
-RX selection and effective TX
-command-worker settings
-tuning overrides
-```
-
-Then verify:
-
-```text
-valid_frames increases
-invalid_frames remains zero
-checksum_failures remains zero
-signature_misses and sync_losses remain zero on complete-frame hardware paths
-dropped_bytes remains zero
-commands physically apply and confirm
-retry_exhaustions remains zero
-staged_timeouts remains zero
-pending_confirmation_mask returns to zero
-opdata continues to publish
-Home Assistant matches confirmed AC feedback
-queue, overwrite, drop, SPI, and RMT counters remain bounded and understood
-```
-
-Complete a command matrix before beginning a long soak.
-
-## Soak-test record
-
-Include:
-
-```text
-start and end time
-total duration
-logging configuration
-Wi-Fi/API reconnect events
-commands issued
-opdata fields observed
-end-of-test common diagnostics
-end-of-test driver-specific diagnostics
-crashes, watchdog resets, safe-mode boots
-all anomalies and whether their counters continued increasing
-```
-
-Recommended sequence:
-
-1. DEBUG bring-up and complete command test.
-2. Several hours with MHI diagnostics visible.
-3. A 24-48 hour lower-noise soak.
-4. Final reconnect with MHI INFO diagnostics enabled.
-
-## Troubleshooting
-
-### No valid frames
-
-Check in order:
-
-1. SCK, MOSI, and MISO pins;
-2. common ground and electrical connection;
-3. `frame_size`;
-4. selected driver and chip support;
-5. visible SCK activity;
-6. active driver names and ready state in `dump_config`.
-
-Do not tune frame-gap values before confirming wiring and frame size.
-
-### Repeated checksum or signature failures
-
-Likely causes:
-
-- wrong frame size;
-- incorrect GPIO mapping;
-- software-path timing instability;
-- electrical noise or level problems;
-- incorrect frame-boundary detection.
-
-Compare with `fast_gpio_rx` to separate wiring/protocol problems from a hardware-assisted backend.
-
-### Repeated invalid transaction lengths
-
-For `rmt_spi_rx` and `rmt_cs_spi`:
-
-- confirm `rmt_spi_frame_gap_us` is above the inter-byte gap and below the inter-frame gap;
-- confirm the configured frame size;
-- determine whether the counter is one fixed startup event or continues increasing;
-- review `rmt_rearm_errors`, `queue_errors`, and `result_errors`.
-
-### Commands transmit but do not confirm
-
-Review:
-
-```text
-tx_command_frames
-tx_command_failures
-pending_confirmation_mask
-confirmation_timeouts
-retries
-retry_exhaustions
-last_confirmed_mask
-last_timeout_mask
-physical AC state
-```
-
-A transmitted command without matching returned state is not successful.
-
-### Staged timeout
-
-A `staged_timeout` means the command did not reach real TX completion in the expected time. Investigate:
-
-- transport readiness;
-- TX completion queue drops;
-- driver task state;
-- queue/result errors;
-- FastGPIO marker/window timing on split paths.
-
-This is different from a confirmation timeout, which occurs after the frame was transmitted.
-
-### Opdata stops updating
-
-Check:
-
-- catalogue `opdata` growth;
-- `opdata_slots_full`;
-- worker decode merges and field overwrites;
-- background attempts and failures;
-- confirmation deferrals;
-- active pending confirmation;
-- worker state.
-
-If status remains healthy but opdata stops, investigate background TX scheduling and catalogue handling rather than RX synchronisation alone.
-
-### Long loop warnings
-
-Use `section_us` to identify the source. A FastGPIO split path can legitimately spend significant time following the external clock, but sustained overruns, missing commands, or stale publications require action.
-
-### Worker-path regression
-
-Temporarily compare with:
-
-```yaml
-MhiAcCtrl:
-  command_worker: false
-```
-
-The worker path is acceptable only when TX completion, semantic confirmation, opdata, publications, and queue health remain correct.
-
-### Sensor remains unavailable
-
-Many opdata fields are model-dependent. A field only becomes available after the AC returns a valid response.
-
-### Fan or vane selection bounces back
-
-Confirmed AC feedback is authoritative. The published selection will return to the decoded state when the unit rejects, clamps, or remaps the request.
-
-Review the command masks, retries, and confirmation state.
-
-## Reporting a hardware result
-
-Attach:
-
-- the hardware/configuration record;
-- the final common diagnostic lines;
-- the relevant driver-specific line;
-- command test results;
-- opdata behaviour;
-- every non-default tuning value;
-- an explanation of any non-zero counters.
-
-A result is repeatable only when the maturity statement is tied to a specific ESP chip, board, AC model, and configuration.
+- [Hardware validation workflow and soak-test records](VALIDATION.md#hardware-validation-workflow)
+- [Troubleshooting](TROUBLESHOOTING.md)
+- [Operation-data freshness diagnostic configuration](CONFIGURATION.md#operation-data-freshness-diagnostics)

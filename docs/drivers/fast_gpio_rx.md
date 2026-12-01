@@ -92,4 +92,4 @@ This makes `fast_gpio_rx` a reliable compatibility/recovery backend rather than 
 
 - [`fast_gpio_tx`](fast_gpio_tx.md)
 - [Driver index](README.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

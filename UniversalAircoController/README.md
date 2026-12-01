@@ -23,19 +23,18 @@ MhiAcCtrl:
   mosi_pin: 13
   miso_pin: 12
   rx_driver: rmt_cs_spi
-  rmt_spi_frame_gap_us: 1000
   command_worker: true
 ```
 
 `rmt_cs_spi` is the integrated FIFO-backed RX/TX transport for ESP32-S3. It derives an internal transaction boundary from the SCK idle gap, so there is no physical CS pin and no separate `tx_driver` setting.
 
-The pin values above are retained from the v1.0 example. Confirm them against the specific board revision before flashing. Use `frame_size: 20` instead of `33` for an older unit that does not use the extended frame format.
+The pin values above are retained from the v1.0 example. Confirm them against the specific board revision before flashing. Use `frame_size: 20` if the unit sends the shorter layout, and remove horizontal vane and 3D Auto entities. The example uses encrypted ESPHome API and password-protected OTA; configure those secrets before installing. The optional web server is not enabled by default.
 
 See also:
 
 - [Driver selection](../docs/drivers/README.md)
-- [Diagnostics](../DIAGNOSTICS.md)
-- [SPI transport findings](../notes/FINDINGS_SPI_TRANSPORTS.md)
+- [Diagnostics](../docs/DIAGNOSTICS.md)
+- [SPI transport findings](../docs/notes/FINDINGS_SPI_TRANSPORTS.md)
 
 ## Hardware used
 
@@ -73,4 +72,4 @@ Secure the controller so it cannot contact moving parts, hot surfaces, condensat
 
 ## First startup
 
-Start with `logger.level: INFO`. Confirm that the configured frame size is accepted and that valid frames, command confirmations, and opdata continue to advance. Review [Diagnostics](../DIAGNOSTICS.md) before reducing logging for a longer soak.
+Start with `logger.level: INFO`. Confirm that the configured frame size is accepted and that valid frames, command confirmations, and opdata continue to advance. Review [Diagnostics](../docs/DIAGNOSTICS.md) before reducing logging for a longer soak.

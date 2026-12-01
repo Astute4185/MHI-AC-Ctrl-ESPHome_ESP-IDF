@@ -46,4 +46,4 @@ Use it briefly to determine whether an instability is caused by RX capture or by
 - [`external_clock_rx`](external_clock_rx.md)
 - [`rmt_spi_rx`](rmt_spi_rx.md)
 - [Driver index](README.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

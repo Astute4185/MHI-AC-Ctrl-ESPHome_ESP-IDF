@@ -109,7 +109,7 @@ MhiAcCtrl:
 
 ## Worker guidance
 
-Unlike split transports that still depend on `fast_gpio_tx`, `rmt_cs_spi` owns the complete real-time RX/TX transaction. Short hardware comparison testing on the original ESP32 found clean protocol, TX, command-confirmation, and loop behaviour both with and without `command_worker`. Worker mode is therefore supported for this backend.
+Unlike split transports that still depend on `fast_gpio_tx`, `rmt_cs_spi` owns the complete real-time RX/TX transaction. Short hardware comparison testing on the original ESP32 found clean protocol, TX, command-confirmation, and loop behaviour both with and without `command_worker`. Worker mode is therefore supported for this backend. The maintainer also reports months of real-world operation on both ESP32 and ESP32-S3 M5Stack Atom installations with Fokse adapters; see [Compatibility](../COMPATIBILITY.md).
 
 ## Strengths
 
@@ -129,4 +129,4 @@ Unlike split transports that still depend on `fast_gpio_tx`, `rmt_cs_spi` owns t
 
 - [`rmt_spi_rx`](rmt_spi_rx.md)
 - [Driver index](README.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

@@ -7,8 +7,8 @@ This project controls a timing-sensitive, externally clocked bus. Keep changes f
 ## Before starting
 
 - Search existing issues and pull requests for the same board, air-conditioner model, driver, or protocol field.
-- Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before changing transport, worker, state, command, or publication code.
-- Read [the driver documentation](docs/drivers/README.md) and [`DIAGNOSTICS.md`](DIAGNOSTICS.md) before changing or validating a transport.
+- Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before changing transport, worker, state, command, or publication code.
+- Read [the driver documentation](docs/drivers/README.md) and [`docs/DIAGNOSTICS.md`](docs/DIAGNOSTICS.md) before changing or validating a transport.
 - Keep unrelated cleanup out of behavioural changes so regressions remain easy to isolate.
 
 For substantial protocol or transport changes, open an issue first with the observed frames, hardware, current configuration, and intended behaviour.
@@ -43,6 +43,8 @@ Run these before opening a pull request:
 ```bash
 ./scripts/lint.sh fix
 ./scripts/test.sh
+python3 scripts/check-docs.py
+python3 scripts/validate-examples.py
 ./scripts/compile-tests.sh
 ```
 
@@ -53,7 +55,7 @@ Run these before opening a pull request:
 ./scripts/compile-tests.sh compile extended
 ```
 
-See [`TRANSPORT_COMPILE_MATRIX.md`](TRANSPORT_COMPILE_MATRIX.md). A successful compile proves source/toolchain compatibility only; it does not prove that a timing-sensitive transport works on hardware.
+See [Transport compile matrix](docs/VALIDATION.md#transport-compile-matrix). A successful compile proves source/toolchain compatibility only; it does not prove that a timing-sensitive transport works on hardware.
 
 ## Architecture rules
 
@@ -72,7 +74,7 @@ Changes must preserve these core rules:
 - Adding a driver must not introduce concrete-driver conditionals into `MhiAcCtrl`, `MhiTransportManager`, protocol, command, state, or entity code.
 - Unselected transport implementation files remain excluded through whole-translation-unit compile guards.
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the complete ownership and lifecycle model and [`docs/drivers/developing-drivers.md`](docs/drivers/developing-drivers.md) for the driver contribution example.
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the complete ownership and lifecycle model and [`docs/drivers/developing-drivers.md`](docs/drivers/developing-drivers.md) for the driver contribution example.
 
 ## Tests
 
@@ -125,7 +127,7 @@ When proposing a new mapping, include:
 - whether the field is command, status, opdata, or unknown;
 - any conflicting observations.
 
-Update the relevant document under `notes/` when the finding is sufficiently validated.
+Update [the canonical protocol reference](docs/FINDINGS_MHI_PROTOCOL.md) and the relevant investigation under `docs/notes/` when a finding is sufficiently validated.
 
 ## Pull requests
 
@@ -157,4 +159,40 @@ rm -rf tests/components/MhiAcCtrl/.esphome
 
 The host-test script uses an explicit source manifest and fails early when a listed file was deleted or a new `test_*.cpp` file was not added. This prevents stale test-runner and linker failures after cleanup phases.
 
-See [`TRANSPORT_REFACTOR_VALIDATION.md`](TRANSPORT_REFACTOR_VALIDATION.md) for the final software and hardware evidence checklist.
+See [Release validation](docs/VALIDATION.md) for the final software and hardware evidence checklist.
+
+## Development notes
+
+The code is split into protocol, transport, state, publish, diagnostics, and platform glue:
+
+```text
+mhi_checksum.*
+mhi_frame_sync.*
+mhi_frame_classifier.*
+mhi_frame_catalog.*
+mhi_status_decoder.*
+mhi_opdata_decoder.*
+mhi_tx_builder.*
+mhi_tx_contract.h
+mhi_command_coordinator.*
+mhi_command_confirmation.*
+mhi_publish_bridge.*
+mhi_transport_manager.*
+mhi_duplex_transport.*
+mhi_fast_gpio_rx_driver.*
+mhi_fast_gpio_tx_driver.*
+mhi_external_clock_rx_driver.*
+mhi_rmt_spi_rx_driver.*
+mhi_rmt_cs_spi_transport.*
+mhi_null_tx_driver.*
+mhi_diag.*
+mhi_stats.*
+```
+
+Tests live under:
+
+```text
+tests/unit/
+tests/fixtures/
+tests/components/
+```

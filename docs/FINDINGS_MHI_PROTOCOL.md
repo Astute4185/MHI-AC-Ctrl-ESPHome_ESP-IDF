@@ -134,7 +134,7 @@ The project uses these logical positions:
 
 The detailed horizontal and 3D mapping is a project hardware finding rather
 than part of the supplied 20-byte baseline. See
-[`FINDINGS_LOUVERS_3D_AUTO.md`](FINDINGS_LOUVERS_3D_AUTO.md).
+[`notes/FINDINGS_LOUVERS_3D_AUTO.md`](notes/FINDINGS_LOUVERS_3D_AUTO.md).
 
 ## Core control fields
 
@@ -205,7 +205,7 @@ confused with the legacy documentation's user-facing level numbers `1..4`.
 Hardware testing confirmed that code `0` is distinct from Low on the tested
 units.
 
-See [`FINDINGS_FAN_PROFILES.md`](FINDINGS_FAN_PROFILES.md) for encoding,
+See [`notes/FINDINGS_FAN_PROFILES.md`](notes/FINDINGS_FAN_PROFILES.md) for encoding,
 profile behaviour, and validation.
 
 ## Vertical vane findings
@@ -240,7 +240,7 @@ supersedes stale pending confirmation and can be retransmitted as a combined
 `0x60` command mask.
 
 The complete 80-case mapping and confirmation rules are documented in
-[`FINDINGS_LOUVERS_3D_AUTO.md`](FINDINGS_LOUVERS_3D_AUTO.md).
+[`notes/FINDINGS_LOUVERS_3D_AUTO.md`](notes/FINDINGS_LOUVERS_3D_AUTO.md).
 
 ## Operation data
 
@@ -333,7 +333,7 @@ The bus constraints explain the retained transport options:
 - `rmt_spi_rx` as an ESP32-S3 DMA-backed receive-only reference;
 - `rmt_cs_spi` as the preferred FIFO-backed integrated ESP32/ESP32-S3 path.
 
-See [`FINDINGS_SPI_TRANSPORTS.md`](FINDINGS_SPI_TRANSPORTS.md).
+See [`notes/FINDINGS_SPI_TRANSPORTS.md`](notes/FINDINGS_SPI_TRANSPORTS.md).
 
 ## Limitations and unknowns
 
@@ -351,10 +351,10 @@ driver configuration, returned MOSI state, and final diagnostic counters.
 
 ## Related documents
 
-- [`../ARCHITECTURE.md`](../ARCHITECTURE.md)
-- [`../DRIVER_SELECTION.md`](../DRIVER_SELECTION.md)
-- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)
-- [`FINDINGS_SPI_TRANSPORTS.md`](FINDINGS_SPI_TRANSPORTS.md)
-- [`FINDINGS_FAN_PROFILES.md`](FINDINGS_FAN_PROFILES.md)
-- [`FINDINGS_LOUVERS_3D_AUTO.md`](FINDINGS_LOUVERS_3D_AUTO.md)
-- [`history/FINDINGS_FASTGPIO_EXTERNAL_CLOCK.md`](history/FINDINGS_FASTGPIO_EXTERNAL_CLOCK.md)
+- [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- [Driver selection](drivers/README.md)
+- [`DIAGNOSTICS.md`](DIAGNOSTICS.md)
+- [`notes/FINDINGS_SPI_TRANSPORTS.md`](notes/FINDINGS_SPI_TRANSPORTS.md)
+- [`notes/FINDINGS_FAN_PROFILES.md`](notes/FINDINGS_FAN_PROFILES.md)
+- [`notes/FINDINGS_LOUVERS_3D_AUTO.md`](notes/FINDINGS_LOUVERS_3D_AUTO.md)
+- [`notes/history/FINDINGS_FASTGPIO_EXTERNAL_CLOCK.md`](notes/history/FINDINGS_FASTGPIO_EXTERNAL_CLOCK.md)

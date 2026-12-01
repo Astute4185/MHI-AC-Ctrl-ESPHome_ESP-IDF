@@ -44,6 +44,9 @@ jobs:
       - name: Run lint checks
         run: ./scripts/lint.sh
 
+      - name: Check documentation
+        run: python3 scripts/check-docs.py
+
   unit-tests:
     name: unit-tests
     runs-on: ubuntu-latest
@@ -112,6 +115,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --requirement requirements-ci.txt
+
+      - name: Validate public examples against the checked-out component
+        run: python3 scripts/validate-examples.py
 
       - name: Compile representative configurations
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.extended_compile }}

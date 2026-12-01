@@ -4,7 +4,7 @@ This document describes the current runtime architecture of the ESP-IDF rewrite 
 
 It is an implementation reference, not a migration plan. The major transport, command-worker, frame-classification, command-confirmation, and state-publication changes described here are already implemented.
 
-For configuration guidance, see [`README.md`](README.md) and [`docs/drivers/README.md`](docs/drivers/README.md). For runtime counters and hardware validation, see [`DIAGNOSTICS.md`](DIAGNOSTICS.md).
+For configuration guidance, see [Configuration](CONFIGURATION.md) and [`drivers/README.md`](drivers/README.md). For runtime counters and hardware validation, see [`DIAGNOSTICS.md`](DIAGNOSTICS.md).
 
 ## Design goals
 
@@ -536,7 +536,7 @@ The component records:
 - main-loop and section timing;
 - driver-specific RMT/SPI or external-clock counters.
 
-See [`DIAGNOSTICS.md`](DIAGNOSTICS.md) for interpretation and soak-test criteria.
+See [`DIAGNOSTICS.md`](DIAGNOSTICS.md) for counter interpretation, and [Validation](VALIDATION.md) for soak-test criteria.
 
 ## Design invariants
 
@@ -584,7 +584,7 @@ A new transport should:
 
 Hardware support remains driver-specific. Portability does not bypass target constraints: unsupported chip/framework combinations are declared by the driver and rejected during ESPHome configuration.
 
-See [`docs/drivers/developing-drivers.md`](docs/drivers/developing-drivers.md) for a concrete split-driver example and the required registration, codegen, testing, and hardware-validation steps.
+See [`drivers/developing-drivers.md`](drivers/developing-drivers.md) for a concrete split-driver example and the required registration, codegen, testing, and hardware-validation steps.
 
 ## Validation model
 
@@ -610,7 +610,7 @@ Compilation proves target compatibility, not runtime bus correctness. Hardware t
 
 ## Current implementation status
 
-The major architectural work is complete:
+The current architecture provides:
 
 - transport interfaces are split from protocol and publication;
 - queue-backed classified RX is implemented;
@@ -620,14 +620,15 @@ The major architectural work is complete:
 - horizontal vane and 3D Auto composite handling is hardware-validated;
 - FIFO-backed `rmt_cs_spi` supports the original ESP32 and ESP32-S3.
 
-Remaining work is primarily wider hardware validation, protocol discovery, documentation maintenance, and incremental hardening rather than another architectural migration.
+See [Compatibility](COMPATIBILITY.md) for hardware evidence and outstanding validation areas.
 
 ## Related documents
 
-- [`README.md`](README.md) — configuration and user-facing project status
-- [`docs/drivers/README.md`](docs/drivers/README.md) — driver combinations and target guidance
+- [Configuration](CONFIGURATION.md) — component and entity options
+- [Compatibility](COMPATIBILITY.md) — hardware evidence
+- [`drivers/README.md`](drivers/README.md) — driver combinations and target guidance
 - [`DIAGNOSTICS.md`](DIAGNOSTICS.md) — runtime counters and hardware validation
-- [`notes/FINDINGS_MHI_PROTOCOL.md`](notes/FINDINGS_MHI_PROTOCOL.md) — consolidated MHI bus and protocol findings
+- [MHI protocol findings](FINDINGS_MHI_PROTOCOL.md) — consolidated MHI bus and protocol findings
 - [`notes/FINDINGS_LOUVERS_3D_AUTO.md`](notes/FINDINGS_LOUVERS_3D_AUTO.md) — extended-louver protocol findings
 - [`notes/FINDINGS_SPI_TRANSPORTS.md`](notes/FINDINGS_SPI_TRANSPORTS.md) — current SPI transport findings
 - [`notes/FINDINGS_FAN_PROFILES.md`](notes/FINDINGS_FAN_PROFILES.md) — fan-profile findings
@@ -691,3 +692,21 @@ The checks prevent:
 - stale deleted unit-test files remaining in the explicit host-test build manifest.
 
 Run `./scripts/release-gate.sh validate` after architectural cleanup and `./scripts/release-gate.sh compile` before release integration.
+
+## Command confirmation and duplicate suppression
+
+Commands are staged, transmitted by the selected transport, and confirmed against authoritative decoded MOSI feedback.
+
+Implemented command safety behaviour:
+
+- confirmed decoded state remains authoritative;
+- confirmation starts only after actual transport completion;
+- duplicate or already-confirmed requests are suppressed;
+- confirmation failures use bounded retry and expose timeout/retry counters;
+- swing confirmation checks the semantic swing bit and ignores retained fixed-position bits;
+- horizontal confirmation validates the requested horizontal state and its preserved 3D companion state;
+- 3D Auto confirmation checks `DB17` bit `0x04` independently;
+- Outdoor Unit Silent Mode confirms from decoded `0xDD/0x80` operation-data feedback rather than normal status bytes;
+- newer horizontal or 3D intent supersedes a stale pending confirmation and coalesces the latest composite state.
+
+This prevents repeated Home Assistant input from generating redundant commands and prevents an obsolete horizontal/3D confirmation generation from leaking into a later request.

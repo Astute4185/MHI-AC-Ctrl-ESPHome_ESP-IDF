@@ -7,7 +7,7 @@ fields: vertical swing in `DB0[6]`, fixed position in `DB1[5:4]`, and the MISO
 set bits in `DB0[7]`/`DB1[7]`. The horizontal-vane and 3D Auto mappings in this
 document are project hardware findings from 33-byte frames.
 
-See [`FINDINGS_MHI_PROTOCOL.md`](FINDINGS_MHI_PROTOCOL.md) for the consolidated
+See [`../FINDINGS_MHI_PROTOCOL.md`](../FINDINGS_MHI_PROTOCOL.md) for the consolidated
 base protocol and the distinction between source-documented fields and
 project-observed extensions.
 

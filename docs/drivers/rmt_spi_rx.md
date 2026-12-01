@@ -103,4 +103,4 @@ Use this only to isolate RX. It is not a usable Home Assistant control configura
 - [`rmt_cs_spi`](rmt_cs_spi.md)
 - [`none`](none.md)
 - [Driver index](README.md)
-- [`../../DIAGNOSTICS.md`](../../DIAGNOSTICS.md)
+- [`../DIAGNOSTICS.md`](../DIAGNOSTICS.md)

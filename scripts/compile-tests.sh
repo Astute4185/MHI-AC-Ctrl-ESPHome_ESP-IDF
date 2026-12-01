@@ -15,7 +15,7 @@ REPRESENTATIVE_COMPILE_CONFIGS=(
 )
 
 # Optional portability gate: compile the portable RX-only configuration on every
-# Wi-Fi-capable ESP32 variant supported by ESPHome 2026.7.3. These builds prove
+# Wi-Fi-capable ESP32 variant in the pinned ESPHome matrix. These builds prove
 # source/toolchain compatibility only; they do not claim electrical or timing
 # validation on physical hardware.
 PORTABILITY_COMPILE_CONFIGS=(

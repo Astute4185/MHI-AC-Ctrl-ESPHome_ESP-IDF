@@ -43,7 +43,8 @@ external_components:
 
 MhiAcCtrl:
   id: mhi_ac
-  # Use 20 for older units. Use 33 for horizontal vanes and 3D Auto feedback.
+  # Match the actual AC frame layout: 20 or 33 bytes.
+  # For 20-byte units, remove horizontal_vanes and vanes_3d_auto entities.
   frame_size: 33
   # Example ESP32-S3 pins. Replace these with the mapping for your board.
   sck_pin: 8

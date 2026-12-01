@@ -27,7 +27,7 @@ CPOL=1, CPHA=1 (mode 3)
 Representative SRK ZS-S timing is a 10 ms frame, 40 ms frame pause, 250 us
 byte and inter-byte timing, and a 31.25 us bit period. Other units may differ.
 The complete protocol baseline and project-specific extensions are consolidated
-in [`FINDINGS_MHI_PROTOCOL.md`](FINDINGS_MHI_PROTOCOL.md).
+in [`../FINDINGS_MHI_PROTOCOL.md`](../FINDINGS_MHI_PROTOCOL.md).
 
 ## MHI bus constraints
 
@@ -419,7 +419,7 @@ See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the current ownership model.
 | RX timing experiment where supported | `external_clock_rx` + suitable TX driver |
 
 Driver selection must also account for the actual board, target, frame size and
-hardware validation status. See [`../DRIVER_SELECTION.md`](../DRIVER_SELECTION.md).
+hardware validation status. See [`../drivers/README.md`](../drivers/README.md).
 
 ## Acceptance criteria
 
