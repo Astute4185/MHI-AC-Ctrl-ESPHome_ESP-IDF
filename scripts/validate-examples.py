@@ -8,6 +8,7 @@ No firmware is compiled or flashed by this check.
 import base64
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -38,6 +39,7 @@ def main():
     examples = sorted((ROOT / "examples").glob("*.yaml"))
     if not examples:
         raise SystemExit("No public examples found")
+    failures = []
     with tempfile.TemporaryDirectory(prefix="mhi-example-validation-") as temporary:
         directory = Path(temporary)
         key = base64.b64encode(bytes(range(32))).decode("ascii")
@@ -53,7 +55,16 @@ def main():
             target = directory / example.name
             target.write_text(local_config(example.read_text(encoding="utf-8")), encoding="utf-8")
             print(f"Validating {example.relative_to(ROOT)}", flush=True)
-            subprocess.run(["esphome", "config", str(target)], stdout=subprocess.DEVNULL, check=True)
+            result = subprocess.run(
+                ["esphome", "config", str(target)], stdout=subprocess.PIPE, text=True, check=False
+            )
+            if result.returncode != 0:
+                failures.append(example.name)
+                if result.stdout:
+                    print(result.stdout.rstrip(), file=sys.stderr, flush=True)
+                print(f"FAILED: {example.name} (exit {result.returncode})", file=sys.stderr, flush=True)
+    if failures:
+        raise SystemExit(f"ESPHome example validation failed: {', '.join(failures)}")
     print(f"ESPHome example validation passed ({len(examples)} configurations)")
 
 

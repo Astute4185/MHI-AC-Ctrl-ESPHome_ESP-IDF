@@ -82,8 +82,9 @@ climate:
     name: "${friendly_name}"
     visual_min_temperature: 17.0
     visual:
-      temperature_step:
-        current_temperature: 0.1
+    temperature_step:
+      target_temperature: 1.0
+      current_temperature: 0.1
 
 time:
   - platform: homeassistant

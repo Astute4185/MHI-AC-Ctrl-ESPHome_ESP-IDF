@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
+import contextlib
 import importlib.util
+import io
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -59,6 +63,33 @@ class ReleaseToolingTests(unittest.TestCase):
                     self.assertIn("!secret wifi_ssid", local)
         with self.assertRaises(ValueError):
             EXAMPLES.local_config("invalid source")
+
+    def test_example_validation_reports_errors_and_continues(self):
+        examples = sorted((ROOT / "examples").glob("*.yaml"))
+        expected = [path.name for path in examples]
+        self.assertIn("full.yaml", expected)
+        visited = []
+
+        def fake_config(args, **kwargs):
+            name = Path(args[-1]).name
+            visited.append(name)
+            if name == "full.yaml":
+                return subprocess.CompletedProcess(args, 2, stdout="Missing required configuration key")
+            return subprocess.CompletedProcess(args, 0, stdout="Valid configuration dump")
+
+        stderr = io.StringIO()
+        with (
+            patch.object(EXAMPLES.subprocess, "run", side_effect=fake_config),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(stderr),
+            self.assertRaises(SystemExit) as failure,
+        ):
+            EXAMPLES.main()
+        self.assertEqual(visited, expected)
+        self.assertIn("full.yaml", str(failure.exception))
+        self.assertIn("Missing required configuration key", stderr.getvalue())
+        self.assertIn("FAILED: full.yaml (exit 2)", stderr.getvalue())
+        self.assertNotIn("Valid configuration dump", stderr.getvalue())
 
 
 if __name__ == "__main__":
